@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>宿舍楼栋标签</title>
+    <style>
+      *,
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body,
+      .dormitory-building {
+        width: 160px;
+        height: 100px;
+      }
+      .dormitory-building {
+        border-radius: 5px;
+        background: linear-gradient(90deg, #09162cb3 0%, #05051580 100%);
+        border: 1px solid rgba(183, 232, 255, 0.3);
+        color: #fff;
+        font-size: 16px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .dormitory-building:hover {
+        background: linear-gradient(90deg, #09162ce6 0%, #050515cc 100%);
+      }
+
+      .dormitory-building header {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: start;
+        padding: 5px 8px;
+        border-bottom: 1px solid #ffffff4d;
+      }
+      .dormitory-building header span {
+        margin-left: 5px;
+      }
+      .dormitory-building main {
+        flex: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        position: relative;
+      }
+      .dormitory-building main div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .dormitory-building main div span:first-child {
+        color: #b7e8ff;
+      }
+
+      .dormitory-building main div span:last-child {
+        font-weight: 700;
+      }
+
+      .dormitory-building main::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 1px;
+        height: 20px;
+        background: #ffffff4d;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="dormitory-building">
+      <header>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          xmlns:xlink="http://www.w3.org/1999/xlink"
+          fill="none"
+          version="1.1"
+          width="1.2em"
+          height="1.2em"
+          viewBox="0 0 60 60"
+        >
+          <defs>
+            <clipPath id="master_svg0_1_112"><rect x="0" y="0" width="60" height="60" rx="0" /></clipPath>
+            <linearGradient x1="0.5" y1="1" x2="0.5" y2="0" id="master_svg1_1_007">
+              <stop offset="0%" stop-color="#B6D8FF" stop-opacity="1" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+          <g clip-path="url(#master_svg0_1_112)">
+            <path
+              d="M56.625,54.58577L4.3750001,54.58577C3.61436236,54.58577,3,53.971405,3,53.21077C3,52.450134,3.61436123,51.835773,4.3750001,51.835773L5.2892288999999995,51.835773L5.2892288999999995,10.585771099999999C5.2892288999999995,8.0551853,7.3444152,6,9.874999500000001,6L32.789227,6C35.319809,6,37.375,8.0551865,37.375,10.585771099999999L37.375,19.749997999999998L51.124996,19.749997999999998C53.655582,19.749997999999998,55.710773,21.805185,55.710773,24.335772L55.710773,51.835773L56.625,51.835773C57.385639,51.835773,57.999996,52.450134,57.999996,53.21077C57.999996,53.971405,57.385635,54.58577,56.625,54.58577ZM18.124997999999998,14.7107706L11.7107706,14.7107706L11.7107706,21.124997L18.124997999999998,21.124997L18.124997999999998,14.7107706ZM18.124997999999998,27.773272L11.7107706,27.773272L11.7107706,34.1875L18.124997999999998,34.1875L18.124997999999998,27.773272ZM18.124997999999998,40.83577L11.7107706,40.83577L11.7107706,47.25L18.124997999999998,47.25L18.124997999999998,40.83577ZM30.960768,14.7107677L24.546541,14.7107677L24.546541,21.124997L30.960768,21.124997L30.960768,14.7107677ZM30.960768,27.773266L24.546541,27.773266L24.546541,34.187495999999996L30.960768,34.187495999999996L30.960768,27.773266ZM30.960768,40.83577L24.546541,40.83577L24.546541,47.25L30.960768,47.25L30.960768,40.83577ZM50.21077,28.007311L43.796539,28.007311L43.796539,34.421541000000005L50.21077,34.421541000000005L50.21077,28.007311ZM50.21077,40.83577L43.796539,40.83577L43.796539,47.25L50.21077,47.25L50.21077,40.83577Z"
+              fill="url(#master_svg1_1_007)"
+              fill-opacity="1"
+            />
+          </g>
+        </svg>
+        <span id="name">楼栋名称</span>
+      </header>
+      <main>
+        <div>
+          <span>床位数</span>
+          <span id="bedNumber">1345个</span>
+        </div>
+        <div>
+          <span>入住率</span>
+          <span id="occupancyRate">100%</span>
+        </div>
+      </main>
+    </div>
+  </body>
+  <script>
+    window.addEventListener("load", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get("CUSTOM_ID");
+      const name = urlParams.get("name") || "--";
+      const bedNumber = urlParams.get("bedNumber") || "0";
+      const occupancyRate = urlParams.get("occupancyRate") || "0";
+
+      document.getElementById("name").textContent = name;
+      document.getElementById("bedNumber").textContent = `${bedNumber}个`;
+      document.getElementById("occupancyRate").textContent = `${Number(occupancyRate).toFixed(2)}%`;
+      document.getElementById("occupancyRate").style.color = Number(occupancyRate) === 100 ? "#FFCF61" : "#A8E678";
+    });
+  </script>
+</html>

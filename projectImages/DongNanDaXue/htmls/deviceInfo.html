@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>设备信息</title>
+    <style>
+      *,
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body,
+      .device-info {
+        width: 360px;
+        height: 210px;
+      }
+      .device-info {
+        border-radius: 5px;
+        background: linear-gradient(90deg, #09162cb3 0%, #05051580 100%);
+        border: 1px solid rgba(183, 232, 255, 0.3);
+        color: #fff;
+        font-size: 16px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .device-info header {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 8px;
+        border-bottom: 1px solid #ffffff4d;
+      }
+
+      .device-info header #status {
+        background: linear-gradient(180deg, #86e0ede6 0%, #86e0ed33 100%), rgba(134, 224, 237, 0.2);
+        font-size: 14px;
+        padding: 2px 10px;
+        border-top-left-radius: 8px;
+        border-bottom-right-radius: 8px;
+      }
+
+      .device-info header #status.warning {
+        background: linear-gradient(289deg, #fec551b3 29%, #fec5510a 96%), rgba(250, 143, 42, 0.8);
+      }
+
+      .device-info main {
+        flex: auto;
+        padding: 5px 10px;
+      }
+
+      .device-info main table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .device-info main table tr td {
+        line-height: 28px;
+      }
+
+      .device-info main table tr td.label {
+        color: #86e0ed;
+        text-align: right;
+      }
+      .device-info main table tr td.label .colon {
+        margin-left: 2px;
+        margin-right: 5px;
+      }
+
+      .device-info main table tr td.value div {
+        width: 200px;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="device-info">
+      <header>
+        <span id="name">设备名称</span>
+        <span id="status" class="warning">正常</span>
+      </header>
+      <main id="main"></main>
+    </div>
+  </body>
+  <script>
+    window.addEventListener("load", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get("CUSTOM_ID");
+      const name = urlParams.get("name") || "--";
+      const status = urlParams.get("status") || "未知";
+
+      const columns = [
+        { label: "设备名称", field: "name", default: "--" },
+        { label: "设备类型", field: "type", default: "--" },
+        { label: "管理IP", field: "ip", default: "--" },
+        { label: "机构", field: "org", default: "--" },
+        { label: "连接状态", field: "status", default: "--" },
+        { label: "当前连接终端数", field: "connectedCount", default: "0", unit: "台" },
+      ];
+
+      document.getElementById("name").textContent = name;
+      document.getElementById("status").textContent = status;
+      document.getElementById("status").classList.remove("warning");
+
+      if (status === "异常") {
+        document.getElementById("status").classList.add("warning");
+      }
+
+      const tableRows = columns.map(({ label, field, default: defaultValue, unit }) => {
+        let value = urlParams.get(field) || defaultValue;
+        if (unit) value += unit;
+        return `<tr><td class="label">${label}<span class="colon">:</span></td><td class="value"><div>${value}</div></td></tr>`;
+      });
+
+      document.getElementById("main").innerHTML = `<table>${tableRows.join("")}</table>`;
+    });
+  </script>
+</html>

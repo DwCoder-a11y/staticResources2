@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>弱电间信息</title>
+    <style>
+      *,
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body,
+      .weak-current-room-info {
+        width: 420px;
+        height: 370px;
+      }
+      .weak-current-room-info {
+        border-radius: 5px;
+        background: linear-gradient(90deg, #09162cb3 0%, #05051580 100%);
+        border: 1px solid rgba(183, 232, 255, 0.3);
+        color: #fff;
+        font-size: 16px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .weak-current-room-info header {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 15px;
+        border-bottom: 1px solid #ffffff4d;
+      }
+
+      .weak-current-room-info header div button {
+        background: rgba(21, 45, 71, 0.4);
+        border: 2px solid #7085a1;
+        border-radius: 5px;
+        padding: 2px 10px;
+        color: #c3cee2;
+      }
+
+      .weak-current-room-info header div button.active {
+        background: linear-gradient(177deg, #4789de 7%, #2468be1a 94%), rgba(21, 45, 71, 0.6);
+        border: 2px solid #b2fbfecc;
+        color: #fff;
+      }
+
+      .weak-current-room-info header #status.warning {
+        background: linear-gradient(289deg, #fec551b3 29%, #fec5510a 96%), rgba(250, 143, 42, 0.8);
+      }
+
+      .weak-current-room-info main {
+        flex: auto;
+        padding: 5px 10px;
+      }
+
+      .weak-current-room-info main table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .weak-current-room-info main table tr td {
+        line-height: 28px;
+      }
+
+      .weak-current-room-info main table tr td.label {
+        color: #86e0ed;
+        text-align: right;
+      }
+      .weak-current-room-info main table tr td.label .colon {
+        margin-left: 2px;
+        margin-right: 5px;
+      }
+
+      .weak-current-room-info main table tr td.value div {
+        /* width: 200px; */
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="weak-current-room-info">
+      <header>
+        <span id="name">设备名称</span>
+        <div>
+          <button id="meter" class="active">电表指标</button>
+          <button id="environment">环境监测</button>
+        </div>
+      </header>
+      <main id="main"></main>
+    </div>
+  </body>
+  <script>
+    window.addEventListener("load", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get("CUSTOM_ID");
+      const name = urlParams.get("name") || "--";
+      const status = urlParams.get("status") || "未知";
+
+      const meterClumns = [
+        { label: "电压", field: "voltage", default: "0", unit: "V" },
+        { label: "电流", field: "current", default: "0", unit: "A" },
+        { label: "有功功率", field: "activePower", default: "0", unit: "kW" },
+        { label: "功率因数", field: "powerFactor", default: "0" },
+        { label: "频率", field: "frequency", default: "0", unit: "Hz" },
+        { label: "总有功电能", field: "totalActiveEnergy", default: "0", unit: "kWh" },
+      ];
+
+      const environmentColumns = [
+        { label: "温度", field: "temperature", default: "0", unit: "℃" },
+        { label: "湿度", field: "humidity", default: "0", unit: "%" },
+        { label: "红外", field: "infrared", default: "OFF" },
+        { label: "烟雾", field: "smoke", default: "OFF" },
+        { label: "漏水", field: "waterLeak", default: "OFF" },
+        { label: "门磁", field: "doorMagnet", default: "OFF" },
+        { label: "门磁联动灯", field: "doorMagnetLinkLight", default: "OFF" },
+        { label: "烟雾联动开门", field: "smokeLinkDoor", default: "OFF" },
+        { label: "温度联动新风", field: "tempLinkFreshAir", default: "OFF" },
+        { label: "烟雾联动门锁", field: "smokeLinkDoorLock", default: "OFF" },
+        { label: "远程控制灯光", field: "remoteControlLight", default: "OFF" },
+        { label: "出门按钮联动烟雾", field: "exitBtnLinkSmoke", default: "OFF" },
+        { label: "新风联动温度", field: "freshAirLinkTemp", default: "OFF" },
+        { label: "烟感", field: "smokeSensor", default: "OFF" },
+        { label: "温湿度联动新风", field: "tempHumidLinkFreshAir", default: "OFF" },
+        { label: "联动灯", field: "linkLight", default: "OFF" },
+        { label: "联动开门", field: "linkOpenDoor", default: "OFF" },
+        { label: "联动新风", field: "linkFreshAir", default: "OFF" },
+        { label: "风扇", field: "fan", default: "OFF" },
+        { label: "灯光", field: "light", default: "OFF" },
+        { label: "烟雾联动门", field: "smokeLinkDoor2", default: "OFF" },
+      ];
+
+      document.getElementById("name").textContent = name;
+
+      const btnMeter = document.getElementById("meter");
+      const btnEnvironment = document.getElementById("environment");
+
+      const mainEl = document.getElementById("main");
+
+      const setColumns = (type) => {
+        const columns = type === "meter" ? meterClumns : environmentColumns;
+        let total = columns.length;
+        let columnRowsStr = "";
+
+        while (total > 0) {
+          const index = columns.length - total;
+          const row = columns.slice(index, index + 2);
+          total -= 2;
+          columnRowsStr += `<tr>`;
+          row.forEach(({ label, field, default: defaultValue, unit }) => {
+            let value = urlParams.get(field) || defaultValue;
+            if (unit) value += unit;
+            columnRowsStr += `<td class="label">${label}<span class="colon">:</span></td>`;
+            columnRowsStr += `<td class="value"><div>${value}</div></td>`;
+          });
+          columnRowsStr += `</tr>`;
+        }
+
+        mainEl.innerHTML = `<table>${columnRowsStr}</table>`;
+      };
+
+      btnMeter.addEventListener("click", () => {
+        if (btnMeter.classList.contains("active")) return;
+        btnMeter.classList.add("active");
+        btnEnvironment.classList.remove("active");
+        setColumns("meter");
+      });
+
+      btnEnvironment.addEventListener("click", () => {
+        if (btnEnvironment.classList.contains("active")) return;
+        btnMeter.classList.remove("active");
+        btnEnvironment.classList.add("active");
+        setColumns("environment");
+      });
+
+      setColumns("meter");
+    });
+  </script>
+</html>

@@ -69,14 +69,16 @@
 
   <script>
     window.addEventListener("load", () => {
+      const $ = (selector) => document.querySelector(selector);
       const urlParams = new URLSearchParams(window.location.search);
-      const name = urlParams.get("name") || "--";
-      const humidity = urlParams.get("humidity") || "0";
-      const temperature = urlParams.get("temperature") || "0";
+      const getParam = (name, defaultVal) => urlParams.get(name) || defaultVal;
+      const name = getParam("name", "--");
+      const humidity = getParam("humidity", "0");
+      const temperature = getParam("temperature", "0");
 
-      document.getElementById("name").textContent = name;
-      document.getElementById("humidity").textContent = humidity;
-      document.getElementById("temperature").textContent = temperature;
+      $("#name").textContent = name;
+      $("#humidity").textContent = humidity;
+      $("#temperature").textContent = temperature;
     });
   </script>
 </html>

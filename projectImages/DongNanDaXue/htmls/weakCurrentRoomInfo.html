@@ -92,8 +92,8 @@
       <header>
         <span id="name">设备名称</span>
         <div>
-          <button id="meter" class="active">电表指标</button>
-          <button id="environment">环境监测</button>
+          <button id="meter" data-type="meter" class="active">电表指标</button>
+          <button id="environment" data-type="environment">环境监测</button>
         </div>
       </header>
       <main id="main"></main>
@@ -101,10 +101,13 @@
   </body>
   <script>
     window.addEventListener("load", () => {
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => Array.from(document.querySelectorAll(selector));
       const urlParams = new URLSearchParams(window.location.search);
-      const id = urlParams.get("CUSTOM_ID");
-      const name = urlParams.get("name") || "--";
-      const status = urlParams.get("status") || "未知";
+      const getParam = (name, defaultVal) => urlParams.get(name) || defaultVal;
+      const id = getParam("CUSTOM_ID", "");
+      const name = getParam("name", "--");
+      const status = getParam("status", "未知");
 
       const meterClumns = [
         { label: "电压", field: "voltage", default: "0", unit: "V" },
@@ -139,13 +142,6 @@
         { label: "烟雾联动门", field: "smokeLinkDoor2", default: "OFF" },
       ];
 
-      document.getElementById("name").textContent = name;
-
-      const btnMeter = document.getElementById("meter");
-      const btnEnvironment = document.getElementById("environment");
-
-      const mainEl = document.getElementById("main");
-
       const setColumns = (type) => {
         const columns = type === "meter" ? meterClumns : environmentColumns;
         let total = columns.length;
@@ -157,32 +153,36 @@
           total -= 2;
           columnRowsStr += `<tr>`;
           row.forEach(({ label, field, default: defaultValue, unit }) => {
-            let value = urlParams.get(field) || defaultValue;
+            let value = getParam(field, defaultValue);
             if (unit) value += unit;
-            columnRowsStr += `<td class="label">${label}<span class="colon">:</span></td>`;
-            columnRowsStr += `<td class="value"><div>${value}</div></td>`;
+            columnRowsStr += `
+            <td class="label">${label}<span class="colon">:</span></td>
+            <td class="value"><div>${value}</div></td>
+            `;
           });
           columnRowsStr += `</tr>`;
         }
-
         mainEl.innerHTML = `<table>${columnRowsStr}</table>`;
       };
 
-      btnMeter.addEventListener("click", () => {
-        if (btnMeter.classList.contains("active")) return;
-        btnMeter.classList.add("active");
-        btnEnvironment.classList.remove("active");
-        setColumns("meter");
-      });
-
-      btnEnvironment.addEventListener("click", () => {
-        if (btnEnvironment.classList.contains("active")) return;
-        btnMeter.classList.remove("active");
-        btnEnvironment.classList.add("active");
-        setColumns("environment");
-      });
-
+      $("#name").textContent = name;
+      const mainEl = $("#main");
       setColumns("meter");
+
+      function onClick(e) {
+        const target = e.currentTarget;
+        if (target.classList.contains("active")) return;
+        const type = target.dataset.type;
+        Array.from(target.parentElement.children).forEach((sibling) => {
+          sibling.classList.remove("active");
+        });
+        target.classList.add("active");
+        setColumns(type);
+      }
+
+      $$("#app header button").forEach((btn) => {
+        btn.addEventListener("click", onClick);
+      });
     });
   </script>
 </html>

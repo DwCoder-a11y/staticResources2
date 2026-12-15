@@ -92,10 +92,12 @@
   </body>
   <script>
     window.addEventListener("load", () => {
+      const $ = (selector) => document.querySelector(selector);
       const urlParams = new URLSearchParams(window.location.search);
-      const id = urlParams.get("CUSTOM_ID");
-      const name = urlParams.get("name") || "--";
-      const status = urlParams.get("status") || "未知";
+      const getParam = (name, defaultVal) => urlParams.get(name) || defaultVal;
+      const id = getParam("CUSTOM_ID", "");
+      const name = getParam("name", "--");
+      const status = getParam("status", "未知");
 
       const columns = [
         { label: "设备名称", field: "name", default: "--" },
@@ -106,21 +108,21 @@
         { label: "当前连接终端数", field: "connectedCount", default: "0", unit: "台" },
       ];
 
-      document.getElementById("name").textContent = name;
-      document.getElementById("status").textContent = status;
-      document.getElementById("status").classList.remove("warning");
+      $("#name").textContent = name;
+      $("#status").textContent = status;
+      $("#status").classList.remove("warning");
 
       if (status === "异常") {
-        document.getElementById("status").classList.add("warning");
+        $("#status").classList.add("warning");
       }
 
       const tableRows = columns.map(({ label, field, default: defaultValue, unit }) => {
-        let value = urlParams.get(field) || defaultValue;
+        let value = getParam(field, defaultValue);
         if (unit) value += unit;
         return `<tr><td class="label">${label}<span class="colon">:</span></td><td class="value"><div>${value}</div></td></tr>`;
       });
 
-      document.getElementById("main").innerHTML = `<table>${tableRows.join("")}</table>`;
+      $("#main").innerHTML = `<table>${tableRows.join("")}</table>`;
     });
   </script>
 </html>

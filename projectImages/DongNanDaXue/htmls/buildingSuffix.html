@@ -102,18 +102,20 @@
 
   <script>
     window.addEventListener("load", () => {
+      const $ = (selector) => document.querySelector(selector);
       const urlParams = new URLSearchParams(window.location.search);
-      const totalOccupants = urlParams.get("totalOccupants") || "0";
-      const male = urlParams.get("male") || "0";
-      const female = urlParams.get("female") || "0";
-      const buildingCount = urlParams.get("buildingCount") || "0";
-      const bedCount = urlParams.get("bedCount") || "0";
+      const getParam = (name, defaultVal) => urlParams.get(name) || defaultVal;
+      const totalOccupants = getParam("totalOccupants", "0");
+      const male = getParam("male", "0");
+      const female = getParam("female", "0");
+      const buildingCount = getParam("buildingCount", "0");
+      const bedCount = getParam("bedCount", "0");
 
-      document.getElementById("total-occupants").textContent = totalOccupants;
-      document.getElementById("male").textContent = male;
-      document.getElementById("female").textContent = female;
-      document.getElementById("building-count").textContent = buildingCount;
-      document.getElementById("bed-count").textContent = bedCount;
+      $("#total-occupants").textContent = totalOccupants;
+      $("#male").textContent = male;
+      $("#female").textContent = female;
+      $("#building-count").textContent = buildingCount;
+      $("#bed-count").textContent = bedCount;
     });
   </script>
 </html>
